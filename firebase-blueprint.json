@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile, studio theme preference, and admin-controlled Premium membership status.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "isPremium": {
+          "type": "boolean"
+        },
+        "premiumPlan": {
+          "type": "string",
+          "enum": ["monthly", "lifetime"]
+        },
+        "premiumExpiresAt": { "type": "string", "format": "date-time" },
+        "premiumUpdatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "theme", "createdAt", "updatedAt"]
+    },
+    "SongProject": {
+      "title": "SongProject",
+      "description": "Saved VoiceCraft Studio project metadata and scripts.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "genre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "bpm": { "type": "integer" },
+        "swing": { "type": "number" },
+        "musicalKey": {
+          "type": "string",
+          "enum": ["C", "D", "E", "F", "G", "A", "B"]
+        },
+        "scale": {
+          "type": "string",
+          "enum": ["major", "minor", "harmonic_minor", "pentatonic"]
+        },
+        "synthPreset": {
+          "type": "string",
+          "enum": ["warm_pad", "electric_keys", "pluck_lead", "soft_bell"]
+        },
+        "bars": { "type": "integer" },
+        "lyrics": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 6000
+        },
+        "songDataJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24000,
+          "description": "Compact serialized project settings and dialogue lines."
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "genre",
+        "bpm",
+        "swing",
+        "musicalKey",
+        "scale",
+        "synthPreset",
+        "bars",
+        "lyrics",
+        "songDataJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PremiumRequest": {
+      "title": "PremiumRequest",
+      "description": "Manual ₹20 (1-month) or ₹99 (lifetime) UPI payment verification request awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "amount": { "type": "integer" },
+        "plan": {
+          "type": "string",
+          "enum": ["monthly", "lifetime"]
+        },
+        "upiId": { "type": "string", "minLength": 5, "maxLength": 80 },
+        "utr": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "note": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "email",
+        "displayName",
+        "amount",
+        "upiId",
+        "utr",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile, theme preference, and admin-managed Premium status and optional expiry."
+    },
+    "/users/{userId}/songs/{songId}": {
+      "schema": { "$ref": "#/entities/SongProject" },
+      "description": "Owner-only saved VoiceCraft Studio script projects."
+    },
+    "/premiumRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/PremiumRequest" },
+      "description": "₹20 (1-month) or ₹99 (lifetime) UPI payment requests keyed by user UID; owner creates pending request or renews/upgrades, admin approves or rejects."
+    }
+  }
+}
